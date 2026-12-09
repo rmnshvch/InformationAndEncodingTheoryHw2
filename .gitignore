@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+site/
+dist/
+*.egg-info/
+.ipynb_checkpoints/
+data/*
+!data/README.md
+checkpoints/
+wandb/

@@ -1,0 +1,55 @@
+import sys
+from code.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors
+
+def w(p: int = None,
+      n: int = None,
+      k: int = None,
+      seed: int = None,
+      G: str = None):
+    """
+    Input:
+        - p in (0, 0.5)
+        - n, k, seed -- respectivelly code-length, message-length, seed,
+          OR path to a .txt file with G -- generating matrix
+    Output:
+        Code distance d and floor[ (d-1)/2 ] -- a number of correctable errors
+        Spectre of leaders and inequality assertion sum(spec(..)) = 2^{n-k}
+        ...
+    """
+
+    args = parse(sys.argv[1:])
+    
+    if not ("G" in args):
+        assert "p" in args, "You are missing G=[filepath], in which case you must forward p, n, k, seed; p is missing"
+        assert float(args['p']), "p must be a number. Current value is imparseable"
+        assert 0 < float(args['p']) < 0.5, "p must be in (0,0.5)"
+        
+        assert "n" in args, "You are missing G=[filepath], in which case you must forward p, n, k, seed; n is missing"
+        assert int(args['n']), "n must be an integer (decimal tail is always ignored). Current value is imparseable"
+        assert 2 <= int(args['n']) <= 20, f"n must be no smaller than 2 and no greater than 20. Currently received value is {int(args['n'])}"
+
+        assert "k" in args, "You are missing G=[filepath], in which case you must forward p, n, k, seed; k is missing"
+        assert int(args['k']), "k must be an integer (decimal tail is always ignored). Current value is imparseable"
+        assert 1 <= int(args['k']) <= int(args['n']) - 1, f"k must be no smaller than 1 and no greater than n - 1. Currently received value is {int(args['k'])}"
+        
+
+        assert int(args['n']) - int(args['k']) <= 16, "n - k > 16 and my bitbrain will break against it; please pick a smaller difference."
+
+
+        assert "seed" in args, "You are missing G=[filepath], in which case you must forward p, n, k, seed; seed is missing"
+        assert int(args['seed']), "seed must be an integer (decimal tail is always ignored). Current value is imparseable"
+
+        p,n,k,seed = float(args['p']), int(args['n']), int(args['k']), int(args['seed'])
+        G = generate_matrix_G(k, n, seed)
+
+    else:
+        pass ### ДОБАВИТЬ ОБРАБОТКУ ПОТОМ !!
+
+    H = build_check_matrix_H(G)
+    coset_leaders = get_coset_leaders_vectors(H)
+    print(coset_leaders)
+
+
+if __name__ == "__main__":
+    w()
+     
