@@ -1,5 +1,6 @@
 import sys
 from code.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors_l2s_s2l_dist, writesyndrometable, compute_spectre, compute_decoding_error_probability, hamming_distance_bound, gilbert_varshamov_existence_bound, read_systematic_generator_matrix
+from fractions import Fraction
 
 def w(p: int = None,
       n: int = None,
@@ -21,8 +22,14 @@ def w(p: int = None,
     
     if not ("G" in args):
         assert "p" in args, "You are missing G=[filepath] p=[value]; in which case you must forward p, n, k, seed; p is missing"
-        assert float(args['p']), "p must be a number. Current value is imparseable"
-        assert 0 < float(args['p']) < 0.5, "p must be in (0,0.5)"
+        
+        try:
+            assert float(args['p']), "p must be a number. Current value is imparseable"
+            p = float(args['p'])
+        except ValueError:
+            assert Fraction(args['p']), "p must be a number. Current value is imparseable."
+            p = Fraction(args['p'])
+        assert 0 < p < 0.5, "p must be in (0,0.5)"
         
         assert "n" in args, "You are missing G=[filepath] p=[value];, in which case you must forward p, n, k, seed; n is missing"
         assert int(args['n']), "n must be an integer (decimal tail is always ignored). Current value is imparseable"
@@ -39,14 +46,18 @@ def w(p: int = None,
         assert "seed" in args, "You are missing G=[filepath] p=[value];, in which case you must forward p, n, k, seed; seed is missing"
         assert int(args['seed']), "seed must be an integer (decimal tail is always ignored). Current value is imparseable"
 
-        p,n,k,seed = float(args['p']), int(args['n']), int(args['k']), int(args['seed'])
+        n,k,seed = int(args['n']), int(args['k']), int(args['seed'])
         G = generate_matrix_G(k, n, seed)
 
     else:
         assert "p" in args, "You have forward G=[filename], but you are missing p=[value]; a probability \in (0,0.5)"
-        assert float(args['p']), "p must be a number. Current value is imparseable"
-        assert 0 < float(args['p']) < 0.5, "p must be in (0,0.5)"
-        p = float(args['p'])
+        try:
+            assert float(args['p']), "p must be a number. Current value is imparseable"
+            p = float(args['p'])
+        except ValueError:
+            assert Fraction(args['p']), "p must be a number. Current value is imparseable."
+            p = Fraction(args['p'])
+        assert 0 < p < 0.5, "p must be in (0,0.5)"
         G, n, k = read_systematic_generator_matrix(args['G'])
 
     H = build_check_matrix_H(G)
