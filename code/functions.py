@@ -118,13 +118,14 @@ def compute_coset_leaders(H: Sequence[Sequence[int]]) -> List[int]:
         cols[j] = col_val
 
     # O(1) lookup table for visited syndromes
-    visited = bytearray(num_cosets)
-    visited[0] = 1
+    syndrome_table: List[Optional[int]] = [None] * num_cosets
+    syndrome_table[0] = 0
 
     # N stores the canonical coset leaders (starting with the zero vector 0)
     N = [0]
+    syndromes = [0]
     if num_cosets == 1:
-        return N
+        return N, syndromes, [0]
 
     # BFS queue storing tuples: (current_syndrome, current_leader_bitmask, max_bit_index)
     queue = deque([(0, 0, -1)])
@@ -137,13 +138,14 @@ def compute_coset_leaders(H: Sequence[Sequence[int]]) -> List[int]:
             next_syndrome = syndrome ^ cols[k]
 
             # Member[v', S] == false
-            if not visited[next_syndrome]:
-                visited[next_syndrome] = 1
+            if syndrome_table[next_syndrome] is None:
                 next_leader = leader | (1 << k)
+                syndrome_table[next_syndrome] = next_leader
                 N.append(next_leader)
+                syndromes.append(next_syndrome)
 
                 if len(N) == num_cosets:
-                    return N
+                    return N, syndromes, syndrome_table
 
                 queue.append((next_syndrome, next_leader, k))
 
@@ -152,7 +154,7 @@ def compute_coset_leaders(H: Sequence[Sequence[int]]) -> List[int]:
             f"Found {len(N)} cosets instead of {num_cosets}; H does not have full row rank."
         )
 
-    return N
+    return N, syndromes, syndrome_table
 
 
 def bitmask_to_vector(mask: int, n: int) -> Tuple[int, ...]:
@@ -160,7 +162,7 @@ def bitmask_to_vector(mask: int, n: int) -> Tuple[int, ...]:
     return tuple((mask >> i) & 1 for i in range(n))
 
 
-def get_coset_leaders_vectors(H):
+def get_coset_leaders_vectors_l2s_s2l(H):
     """
     H: Parity-check matrix
 
@@ -168,12 +170,26 @@ def get_coset_leaders_vectors(H):
         idx: [weight (int), binary vector (tuple)]
     } 
     """
-    leaders_mask = compute_coset_leaders(H)
+    leaders_mask, l2s, s2l = compute_coset_leaders(H) #l2s = leaders -> syndromes table
     n = len(H[0])
 
     d = {}
 
     for idx, mask in enumerate(leaders_mask):
         vec = bitmask_to_vector(mask, n)
-        d[idx] = [mask.bit_count(), vec]
-    return d
+        d[idx] = [mask.bit_count(), vec, l2s[idx]]
+    return d, l2s, s2l
+
+
+def writesyndrometable(leaders, filename="syndrome_table"):
+    """
+    leaders: a dict of idx: weight, leader, syndrome
+    filename: a string of the to-be-written file's name
+    
+    writes out a syndrome table into the file
+    """
+
+    with open(f"{filename}.txt", 'w') as f:
+        for w,l,s in leaders.values():
+            f.write(f"{l}: {s}\n")
+        f.close()

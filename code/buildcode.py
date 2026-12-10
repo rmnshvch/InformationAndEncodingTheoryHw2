@@ -1,5 +1,5 @@
 import sys
-from code.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors
+from code.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors_l2s_s2l, writesyndrometable
 
 def w(p: int = None,
       n: int = None,
@@ -46,8 +46,9 @@ def w(p: int = None,
         pass ### ДОБАВИТЬ ОБРАБОТКУ ПОТОМ !!
 
     H = build_check_matrix_H(G)
-    coset_leaders = get_coset_leaders_vectors(H)
-    print(coset_leaders)
+    coset_leaders, l2s, s2l = get_coset_leaders_vectors_l2s_s2l(H)
+    
+    writesyndrometable(coset_leaders)
 
 
 if __name__ == "__main__":
