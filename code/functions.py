@@ -3,6 +3,7 @@
 import random
 from collections import deque
 from typing import List, Sequence, Tuple
+from pathlib import Path
 
 def printM(M: list, sep: str = " ", align: str = ">"):
     """
@@ -224,3 +225,100 @@ def compute_decoding_error_probability(spectre, p):
 
     n = len(spectre)
     return 1 - sum([spectre[i] * (p**i) * ((1-p)**(n-i)) for i in range(n)])
+
+
+def hamming_distance_bound(n: int, k: int) -> int:
+    """
+    Computes 2 * t_H + 2, where t_H is the largest integer 0 le t' le n
+    satisfying sum_{i=0}^{t'} (n \ i)^T < 2^(n - k).
+    """
+    limit = 1 << (n - k) 
+    
+    if limit <= 1:
+        raise ValueError("No t' >= 0 satisfies sum_{i=0}^{t'} comb(n, i) < 2^(n - k) when n == k.")
+
+    binom = 1
+    ball_vol = 1
+    t_H = 0
+
+    for i in range(1, n + 1):
+        binom = binom * (n - i + 1) // i
+        if ball_vol + binom < limit:
+            ball_vol += binom
+            t_H = i
+        else:
+            break
+
+    return 2 * t_H + 2
+
+
+def gilbert_varshamov_existence_bound(n: int, k: int) -> int:
+    """
+    slop-slop-slop
+    """
+    if n < 2 or not (0 <= k < n):
+        raise ValueError("Требуется n >= 2 и 0 <= k < n (то есть n - k >= 1).")
+
+    limit = 1 << (n - k)  # 2^(n - k)
+    
+    # При i = 0 (соответствует d' = 2): comb(n - 1, 0) = 1 < 2^(n - k) всегда при n - k >= 1
+    binom = 1      # comb(n - 1, 0)
+    ball_vol = 1   # sum_{i=0}^0 comb(n - 1, i)
+    d_prime = 2    # Гарантированно выполняется при d' = 2
+
+    # Проверяем последующие значения i = d' - 2 (то есть d' = i + 2)
+    for i in range(1, n - 1):
+        binom = binom * (n - 1 - i + 1) // i  # comb(n - 1, i)
+        if ball_vol + binom < limit:
+            ball_vol += binom
+            d_prime = i + 2
+        else:
+            break
+
+    return d_prime
+
+
+def read_systematic_generator_matrix(
+    filepath: Union[str, Path],
+) -> Tuple[List[List[int]], List[List[int]], int, int]:
+    """
+    slopslopslop
+    """
+    raw_lines = Path(filepath).read_text(encoding="utf-8").splitlines()
+    G: List[List[int]] = []
+
+    for line_num, line in enumerate(raw_lines, start=1):
+        row_str = line.strip()
+        if not row_str:
+            continue  # Ignore trailing empty lines at EOF
+
+        if not all(ch in ("0", "1") for ch in row_str):
+            raise ValueError(
+                f"Line {line_num} must be a strict binary string ('0' and '1' only): {row_str!r}"
+            )
+
+        G.append([int(ch) for ch in row_str])
+
+    if not G:
+        raise ValueError("The matrix file is empty.")
+
+    k = len(G)
+    n = len(G[0])
+
+    if any(len(row) != n for row in G):
+        raise ValueError("All rows in G must have the exact same length n.")
+
+    if not (1 <= k <= n - 1):
+        raise ValueError(f"Invalid dimensions: expected 1 <= k <= n - 1, got k={k}, n={n}.")
+
+    # Verify the left k x k block is the identity matrix I_k
+    for i in range(k):
+        for j in range(k):
+            expected = 1 if i == j else 0
+            if G[i][j] != expected:
+                raise ValueError(
+                    f"Matrix G is not in systematic form (I_k | G_0) at row {i}, col {j}."
+                )
+
+    
+    return G, n, k
