@@ -1,5 +1,5 @@
 import sys
-from code.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors_l2s_s2l, writesyndrometable
+from code.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors_l2s_s2l_dist, writesyndrometable
 
 def w(p: int = None,
       n: int = None,
@@ -46,9 +46,11 @@ def w(p: int = None,
         pass ### ДОБАВИТЬ ОБРАБОТКУ ПОТОМ !!
 
     H = build_check_matrix_H(G)
-    coset_leaders, l2s, s2l = get_coset_leaders_vectors_l2s_s2l(H)
+    coset_leaders, l2s, s2l, dist = get_coset_leaders_vectors_l2s_s2l_dist(H)
     
     writesyndrometable(coset_leaders)
+
+    print(f"Distance is: {dist}\nThe number of correcting errors is: {(dist-1) // 2}")
 
 
 if __name__ == "__main__":

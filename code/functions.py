@@ -122,10 +122,11 @@ def compute_coset_leaders(H: Sequence[Sequence[int]]) -> List[int]:
     syndrome_table[0] = 0
 
     # N stores the canonical coset leaders (starting with the zero vector 0)
+    d: Optional[int] = None 
     N = [0]
     syndromes = [0]
     if num_cosets == 1:
-        return N, syndromes, [0]
+        return N, syndromes, [0], 1
 
     # BFS queue storing tuples: (current_syndrome, current_leader_bitmask, max_bit_index)
     queue = deque([(0, 0, -1)])
@@ -145,16 +146,21 @@ def compute_coset_leaders(H: Sequence[Sequence[int]]) -> List[int]:
                 syndromes.append(next_syndrome)
 
                 if len(N) == num_cosets:
-                    return N, syndromes, syndrome_table
+                    if d is None:
+                        d = 2 * next_leader.bit_count() + 1
+                    return N, syndromes, syndrome_table, d
 
                 queue.append((next_syndrome, next_leader, k))
+            
+            elif d is None:
+                d = (leader.bit_count() + 1) + syndrome_table[next_syndrome].bit_count()
 
     if len(N) != num_cosets:
         raise ValueError(
             f"Found {len(N)} cosets instead of {num_cosets}; H does not have full row rank."
         )
 
-    return N, syndromes, syndrome_table
+    return N, syndromes, syndrome_table, d
 
 
 def bitmask_to_vector(mask: int, n: int) -> Tuple[int, ...]:
@@ -162,7 +168,7 @@ def bitmask_to_vector(mask: int, n: int) -> Tuple[int, ...]:
     return tuple((mask >> i) & 1 for i in range(n))
 
 
-def get_coset_leaders_vectors_l2s_s2l(H):
+def get_coset_leaders_vectors_l2s_s2l_dist(H):
     """
     H: Parity-check matrix
 
@@ -170,7 +176,7 @@ def get_coset_leaders_vectors_l2s_s2l(H):
         idx: [weight (int), binary vector (tuple)]
     } 
     """
-    leaders_mask, l2s, s2l = compute_coset_leaders(H) #l2s = leaders -> syndromes table
+    leaders_mask, l2s, s2l, dist = compute_coset_leaders(H) #l2s = leaders -> syndromes table
     n = len(H[0])
 
     d = {}
@@ -178,7 +184,7 @@ def get_coset_leaders_vectors_l2s_s2l(H):
     for idx, mask in enumerate(leaders_mask):
         vec = bitmask_to_vector(mask, n)
         d[idx] = [mask.bit_count(), vec, l2s[idx]]
-    return d, l2s, s2l
+    return d, l2s, s2l, dist
 
 
 def writesyndrometable(leaders, filename="syndrome_table"):
