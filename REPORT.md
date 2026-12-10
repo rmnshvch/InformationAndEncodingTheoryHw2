@@ -106,3 +106,5 @@ But we don't need the algebraic structure at this point. We need only the coset 
 The complexity of the proposed algorithm is $O(n \cdot 2^{n-k})$ at most (trust).
 
 The code utilized has been written by an AI after giving it the algorithm's pseudocode listed above.
+
+The algorithm has been since modified to account for additional computational tasks that are accomplished for 'free' within the algorithm (namely its the table leader $\to$ syndrome, and the code's distance)
