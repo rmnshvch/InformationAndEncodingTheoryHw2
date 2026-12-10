@@ -210,3 +210,17 @@ def compute_spectre(coset_leader_table, n):
     for w, _, _ in coset_leader_table.values():
         wt[w] += 1
     return wt
+
+
+def compute_decoding_error_probability(spectre, p):
+    """
+    spectre: list = the code's spectre
+    p: float = the set probability chance
+
+    Computes an exact decoding error probability
+    by the formula of
+    P(C, g) = 1 - sum alpha_i p^i (1-p)^(n-i)
+    """
+
+    n = len(spectre)
+    return 1 - sum([spectre[i] * (p**i) * ((1-p)**(n-i)) for i in range(n)])

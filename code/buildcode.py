@@ -1,5 +1,5 @@
 import sys
-from code.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors_l2s_s2l_dist, writesyndrometable, compute_spectre
+from code.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors_l2s_s2l_dist, writesyndrometable, compute_spectre, compute_decoding_error_probability
 
 def w(p: int = None,
       n: int = None,
@@ -56,6 +56,7 @@ def w(p: int = None,
 
     print(f"Distance is: {dist}\nThe number of correcting errors is: {(dist-1) // 2}")
     print(f"Spectre: {spectre_vals}. Sum: {spectre_sum} =? 2^(n-k) = {coset_number}: {spectre_sum == coset_number}")
+    print(f"P(C, g) := 1 - \sum alpha_i p^i (1-p)^(n-i) = {compute_decoding_error_probability(spectre_vals, p)}")
 
 
 if __name__ == "__main__":
