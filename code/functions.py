@@ -199,3 +199,14 @@ def writesyndrometable(leaders, filename="syndrome_table"):
         for w,l,s in leaders.values():
             f.write(f"{l}: {s}\n")
         f.close()
+
+
+def compute_spectre(coset_leader_table, n):
+    """
+    coset_leader_table: a table received from get_coset_leaders..
+    n: an integer s.t. C \subset R^n
+    """
+    wt = {i:0 for i in range(n)}
+    for w, _, _ in coset_leader_table.values():
+        wt[w] += 1
+    return wt

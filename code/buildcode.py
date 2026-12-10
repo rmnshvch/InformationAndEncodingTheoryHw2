@@ -1,5 +1,5 @@
 import sys
-from code.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors_l2s_s2l_dist, writesyndrometable
+from code.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors_l2s_s2l_dist, writesyndrometable, compute_spectre
 
 def w(p: int = None,
       n: int = None,
@@ -49,8 +49,13 @@ def w(p: int = None,
     coset_leaders, l2s, s2l, dist = get_coset_leaders_vectors_l2s_s2l_dist(H)
     
     writesyndrometable(coset_leaders)
+    spectre = compute_spectre(coset_leaders, n)
+    spectre_vals = [v for v in spectre.values()]
+    spectre_sum = sum(spectre_vals)
+    coset_number = 2**(n-k)
 
     print(f"Distance is: {dist}\nThe number of correcting errors is: {(dist-1) // 2}")
+    print(f"Spectre: {spectre_vals}. Sum: {spectre_sum} =? 2^(n-k) = {coset_number}: {spectre_sum == coset_number}")
 
 
 if __name__ == "__main__":
