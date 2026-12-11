@@ -1,6 +1,6 @@
 import sys
 from code.functions import parse, read_systematic_generator_matrix, printM, encode_message, generate_error_vector
-
+from fractions import Fraction
 
 
 def w(G: str = None,
@@ -26,16 +26,22 @@ def w(G: str = None,
 
     if 'e' in args:
         e = list(map(int, args['e']))
+        assert len(e) == n, "Incompatible dimensions of the code and provided error vector."
+
     elif 'seed' in args or 'p' in args:
         assert 'seed' in args, "You have forwarded p=[probability] in args, but not seed. Both are required to generate an error vector."
         assert 'p' in args, "You have forwarded seed=[random_seed] in args, but not p=[probability]. Both are required to generate an error vector."
 
-        e = generate_error_vector(n, p, seed)
+        assert int(args['seed']), 'seed must be an integer!!'
+        assert Fraction(args['p']), "p must be a rational fraction or a decimal floating point. The current value is imparseable."
+        assert 0.0 < Fraction(args['p']) < 0.5, "p must be in (0, 0.5)"
+
+        e = generate_error_vector(n, Fraction(args['p']), int(args['seed']))
     else:
         e = [0 for i in range(n)]
 
     encoded_message = encode_message(u, G)
-    received_message = [encoded_message[i] + e[i] for i in range(n)]
+    received_message = [(encoded_message[i] + e[i]) % 2 for i in range(n)]
 
     print("The ciphertext:", "".join(map(str, encoded_message)))
     print("The error vector:", "".join(map(str, e)))

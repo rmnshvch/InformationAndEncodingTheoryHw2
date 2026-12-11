@@ -345,5 +345,5 @@ def generate_error_vector(n: int, p: float, seed: int):
     Returns: Error vector
     """
 
-    rng = np.random.default_rng(seed)
-    return (rng.random(n) < p).astype(np.uint8)
+    rng = random.Random(seed)
+    return [1 if rng.random() < p else 0 for _ in range(n)]
