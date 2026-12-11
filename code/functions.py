@@ -33,7 +33,7 @@ def matmul(A, B):
     
     Returns: A @ B 
     """
-    return [[sum(a * b for a, b in zip(row, col)) for col in zip(*B)] for row in A]
+    return [[sum(a * b for a, b in zip(row, col)) % 2 for col in zip(*B)] for row in A]
 
 
 def parse(argv):
@@ -205,7 +205,7 @@ def writesyndrometable(leaders, filename="syndrome_table"):
 def compute_spectre(coset_leader_table, n):
     """
     coset_leader_table: a table received from get_coset_leaders..
-    n: an integer s.t. C \subset R^n
+    n: an integer s.t. C subset R^n
     """
     wt = {i:0 for i in range(n)}
     for w, _, _ in coset_leader_table.values():
@@ -230,7 +230,7 @@ def compute_decoding_error_probability(spectre, p):
 def hamming_distance_bound(n: int, k: int) -> int:
     """
     Computes 2 * t_H + 2, where t_H is the largest integer 0 le t' le n
-    satisfying sum_{i=0}^{t'} (n \ i)^T < 2^(n - k).
+    satisfying sum_{i=0}^{t'} (n -newline- i)^T < 2^(n - k).
     """
     limit = 1 << (n - k) 
     
@@ -322,3 +322,28 @@ def read_systematic_generator_matrix(
 
     
     return G, n, k
+
+
+def encode_message(u: str, G: list):
+    """
+    u: a row of 0 and 1s; the message
+    G: generation matrix
+
+    outputs c = uG
+    """
+
+    uVector = [list(list(map(int, u)))]
+    return matmul(uVector, G)[0]
+
+
+def generate_error_vector(n: int, p: float, seed: int):
+    """
+    n (int): the dimension of the code
+    p (int): the probability of 1 in the error vector
+    seed (int): random seed
+
+    Returns: Error vector
+    """
+
+    rng = np.random.default_rng(seed)
+    return (rng.random(n) < p).astype(np.uint8)
