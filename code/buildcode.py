@@ -33,7 +33,7 @@ def w(p: int = None,
         
         assert "n" in args, "You are missing G=[filepath] p=[value];, in which case you must forward p, n, k, seed; n is missing"
         assert int(args['n']), "n must be an integer (decimal tail is always ignored). Current value is imparseable"
-        assert 2 <= int(args['n']) <= 20, f"n must be no smaller than 2 and no greater than 20. Currently received value is {int(args['n'])}"
+        assert 2 <= int(args['n']) <= 63, f"n must be no smaller than 2 and no greater than 64. Currently received value is {int(args['n'])}"
 
         assert "k" in args, "You are missing G=[filepath] p=[value];, in which case you must forward p, n, k, seed; k is missing"
         assert int(args['k']), "k must be an integer (decimal tail is always ignored). Current value is imparseable"
@@ -71,7 +71,7 @@ def w(p: int = None,
 
     print(f"Distance is: {dist}\nThe number of correcting errors is: {(dist-1) // 2}")
     print(f"Spectre: {spectre_vals}. Sum: {spectre_sum} =? 2^(n-k) = {coset_number}: {spectre_sum == coset_number}")
-    print(f"P(C, g) := 1 - \sum alpha_i p^i (1-p)^(n-i) = {compute_decoding_error_probability(spectre_vals, p)}")
+    print(f"P(C, g) := 1 - sum alpha_i p^i (1-p)^(n-i) = {compute_decoding_error_probability(spectre_vals, p)}")
     print(f"Hamming distance bound is equal to {hamming_distance_bound(n,k)}")
     print(f"d <? n - k + 1 \iff {dist} < {n - k + 1}: {dist < n-k+1}")
     print(f"existence bound: {gilbert_varshamov_existence_bound(n,k)}")

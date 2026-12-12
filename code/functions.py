@@ -4,6 +4,8 @@ import random
 from collections import deque
 from typing import List, Sequence, Tuple
 from pathlib import Path
+import sys
+import math
 
 def printM(M: list, sep: str = " ", align: str = ">"):
     """
@@ -347,3 +349,32 @@ def generate_error_vector(n: int, p: float, seed: int):
 
     rng = random.Random(seed)
     return [1 if rng.random() < p else 0 for _ in range(n)]
+
+
+def bsc_capacity(p: float) -> float:
+    """
+    slopslopslopslop
+    Вычисляет пропускную способность ДСК C(p) = 1 - H_2(p)."""
+    if p <= 0.0 or p >= 1.0:
+        return 1.0
+    if math.isclose(p, 0.5):
+        return 0.0
+    h2 = -p * math.log2(p) - (1.0 - p) * math.log2(1.0 - p)
+    return 1.0 - h2
+
+def compare_rate_with_capacity(k: int, n: int, p: float) -> None:
+    """
+    slopslopslopslop
+    """
+    rate = k / n
+    cap = bsc_capacity(p)
+    diff = cap - rate
+
+    print(f"Скорость кода R = k/n = {k}/{n} = {rate:.6f}")
+    print(f"Пропускная способность ДСК C(p) = {cap:.6f}")
+    if rate < cap:
+        print(f"Сравнение: R < C(p) (запас до предела Шеннона: C(p) - R = {diff:.6f})")
+    elif math.isclose(rate, cap):
+        print("Сравнение: R == C(p) (скорость равна пропускной способности)")
+    else:
+        print(f"Сравнение: R > C(p) (превышение предела Шеннона на {-diff:.6f} за счёт конечной длины n и допуска epsilon)")
