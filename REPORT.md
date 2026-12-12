@@ -115,3 +115,12 @@ In order to compute $2t_H + 2$ we use an iterative update $\begin{pmatrix} n \\\
 ### 2.1.2
 
 The code-word is computed via $c = uG$ (given vectors in row representation). As far as I understood the task, the output is supposed to be $c, e, m$, where $m = c + e$, and $e$ -- is an error vector. This is what the program outputs, with $e$ either given, or computed in accordance to seed, or it is absent. 
+
+### 2.1.3
+
+The code builds a parity-check matrix from the provided $G$, computes the syndrome for a provided message via matix multiplication, and then uses a table syndrome-to-leader that computes via a function from 2.1.1. The message is decoded by additing the leader to the initial one. 
+
+### 2.1.4
+
+My approach in 2.1.1 is fast as F***, so I just iterate through all the possible $k$ values and compute the results.
+If the legible $k$ is found, it compares the rates.
