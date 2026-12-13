@@ -111,20 +111,34 @@ The complexity of the proposed algorithm is $O(n \cdot 2^{n-k})$ at most (trust)
 
 The code utilized has been written by an AI after giving it the algorithm's pseudocode listed above.
 
-The algorithm has been since modified to account for additional computational tasks that are accomplished for 'free' within the algorithm (namely its the table leader $\to$ syndrome, and the code's distance).
+The algorithm has been since modified to account for additional computational tasks that are accomplished for 'free' within the algorithm (namely its the table leader $\to$ syndrome and the reverse).
 
 In order to compute $2t_H + 2$ we use an iterative update $\begin{pmatrix} n \\\\ i \end{pmatrix} = \begin{pmatrix} n \\\\ i-1 \end{pmatrix} \cdot \frac{n-i+1}{i}$ and find the required value in at most $O(n)$
 
+The only caveat here that runs slowly because I couldn't be bothered figuring out how to optimize it-- we need to compute the code's distance only in this section, and we do it only once for a given code, hence with a proper flag the distance computes via separate BFS over H matrix
+
 
 ### 2.1.2
+
+**Filename:** `encode.py`
 
 The code-word is computed via $c = uG$ (given vectors in row representation). As far as I understood the task, the output is supposed to be $c, e, m$, where $m = c + e$, and $e$ -- is an error vector. This is what the program outputs, with $e$ either given, or computed in accordance to seed, or it is absent. 
 
 ### 2.1.3
 
+**Filename:** `decode.py`
+
 The code builds a parity-check matrix from the provided $G$, computes the syndrome for a provided message via matix multiplication, and then uses a table syndrome-to-leader that computes via a function from 2.1.1. The message is decoded by additing the leader to the initial one. 
 
 ### 2.1.4
 
+**Filename:** `speedestim.py`
+
 My approach in 2.1.1 is fast as F***, so I just iterate through all the possible $k$ values and compute the results.
 If the legible $k$ is found, it compares the rates.
+
+
+### 2.1.5
+
+Tests are full slop. But hey they work !! Yippie
+

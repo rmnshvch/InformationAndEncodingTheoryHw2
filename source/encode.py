@@ -1,5 +1,5 @@
 import sys
-from code.functions import parse, read_systematic_generator_matrix, printM, encode_message, generate_error_vector
+from source.functions import parse, read_systematic_generator_matrix, printM, encode_message, generate_error_vector
 from fractions import Fraction
 
 

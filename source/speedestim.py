@@ -1,5 +1,5 @@
 import sys
-from code.functions import parse, generate_matrix_G, build_check_matrix_H, get_coset_leaders_vectors_l2s_s2l_dist, compute_spectre, compute_decoding_error_probability, compare_rate_with_capacity
+from source.functions import parse, generate_matrix_G, build_check_matrix_H, get_coset_leaders_vectors_l2s_s2l_dist, compute_spectre, compute_decoding_error_probability, compare_rate_with_capacity
 from fractions import Fraction
 
 def w(n: int = None,

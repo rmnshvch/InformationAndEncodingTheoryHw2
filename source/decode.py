@@ -1,5 +1,5 @@
 import sys
-from code.functions import matmul, build_check_matrix_H, get_coset_leaders_vectors_l2s_s2l_dist, parse, read_systematic_generator_matrix
+from source.functions import matmul, build_check_matrix_H, get_coset_leaders_vectors_l2s_s2l_dist, parse, read_systematic_generator_matrix
 
 def w(G: str = None,
       y: int = None):
@@ -19,6 +19,8 @@ def w(G: str = None,
     y = y.replace("1", "")
     assert y == "", "the message u must consist of binary symbols: 0 and 1"
     y = [list(map(int, args['y']))]
+
+    assert len(y[0]) == n, f"the message does not match the code's dimension: {len(y)} vs {n}"
 
     H = build_check_matrix_H(G)
     coset_leaders, l2s, s2l, dist = get_coset_leaders_vectors_l2s_s2l_dist(H)

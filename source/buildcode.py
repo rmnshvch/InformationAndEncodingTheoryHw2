@@ -1,5 +1,5 @@
 import sys
-from code.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors_l2s_s2l_dist, writesyndrometable, compute_spectre, compute_decoding_error_probability, hamming_distance_bound, gilbert_varshamov_existence_bound, read_systematic_generator_matrix
+from source.functions import parse, generate_matrix_G, build_check_matrix_H, printM, get_coset_leaders_vectors_l2s_s2l_dist, writesyndrometable, compute_spectre, compute_decoding_error_probability, hamming_distance_bound, gilbert_varshamov_existence_bound, read_systematic_generator_matrix
 from fractions import Fraction
 
 def w(p: int = None,
@@ -44,13 +44,13 @@ def w(p: int = None,
 
 
         assert "seed" in args, "You are missing G=[filepath] p=[value];, in which case you must forward p, n, k, seed; seed is missing"
-        assert int(args['seed']), "seed must be an integer (decimal tail is always ignored). Current value is imparseable"
+        assert type(int(args['seed'])) is int, "seed must be an integer (decimal tail is always ignored). Current value is imparseable"
 
         n,k,seed = int(args['n']), int(args['k']), int(args['seed'])
         G = generate_matrix_G(k, n, seed)
 
     else:
-        assert "p" in args, "You have forward G=[filename], but you are missing p=[value]; a probability \in (0,0.5)"
+        assert "p" in args, "You have forward G=[filename], but you are missing p=[value]; a probability in (0,0.5)"
         try:
             assert float(args['p']), "p must be a number. Current value is imparseable"
             p = float(args['p'])
@@ -61,7 +61,7 @@ def w(p: int = None,
         G, n, k = read_systematic_generator_matrix(args['G'])
 
     H = build_check_matrix_H(G)
-    coset_leaders, l2s, s2l, dist = get_coset_leaders_vectors_l2s_s2l_dist(H)
+    coset_leaders, l2s, s2l, dist = get_coset_leaders_vectors_l2s_s2l_dist(H, get_dist=True)
     
     writesyndrometable(coset_leaders)
     spectre = compute_spectre(coset_leaders, n)
@@ -73,7 +73,7 @@ def w(p: int = None,
     print(f"Spectre: {spectre_vals}. Sum: {spectre_sum} =? 2^(n-k) = {coset_number}: {spectre_sum == coset_number}")
     print(f"P(C, g) := 1 - sum alpha_i p^i (1-p)^(n-i) = {compute_decoding_error_probability(spectre_vals, p)}")
     print(f"Hamming distance bound is equal to {hamming_distance_bound(n,k)}")
-    print(f"d <? n - k + 1 \iff {dist} < {n - k + 1}: {dist < n-k+1}")
+    print(f"d <? n - k + 1 iff {dist} < {n - k + 1}: {dist < n-k+1}")
     print(f"existence bound: {gilbert_varshamov_existence_bound(n,k)}")
 
 

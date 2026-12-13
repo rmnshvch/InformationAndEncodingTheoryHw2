@@ -92,7 +92,7 @@ def build_check_matrix_H(G):
 
 
 
-def compute_coset_leaders(H: Sequence[Sequence[int]]) -> List[int]:
+def compute_coset_leaders(H: Sequence[Sequence[int]], get_dist: bool = False) -> List[int]:
     """
     Computes one minimum-weight coset leader for each of the 2^(n-k) cosets
     of the binary linear code C = ker(H) in O(n * 2^(n-k)) time.
@@ -125,7 +125,7 @@ def compute_coset_leaders(H: Sequence[Sequence[int]]) -> List[int]:
     syndrome_table[0] = 0
 
     # N stores the canonical coset leaders (starting with the zero vector 0)
-    d: Optional[int] = None 
+    d: Optional[int] = None if not get_dist else compute_minimum_distance(H)
     N = [0]
     syndromes = [0]
     if num_cosets == 1:
@@ -149,14 +149,10 @@ def compute_coset_leaders(H: Sequence[Sequence[int]]) -> List[int]:
                 syndromes.append(next_syndrome)
 
                 if len(N) == num_cosets:
-                    if d is None:
-                        d = 2 * next_leader.bit_count() + 1
                     return N, syndromes, syndrome_table, d
 
                 queue.append((next_syndrome, next_leader, k))
             
-            elif d is None:
-                d = (leader.bit_count() + 1) + syndrome_table[next_syndrome].bit_count()
 
     if len(N) != num_cosets:
         raise ValueError(
@@ -171,15 +167,16 @@ def bitmask_to_vector(mask: int, n: int) -> Tuple[int, ...]:
     return tuple((mask >> i) & 1 for i in range(n))
 
 
-def get_coset_leaders_vectors_l2s_s2l_dist(H):
+def get_coset_leaders_vectors_l2s_s2l_dist(H, get_dist: bool = False):
     """
     H: Parity-check matrix
+    get_dist: If False the returned distance is None
 
     Computes coset leaders and returns a dictionary d = {
         idx: [weight (int), binary vector (tuple)]
     } 
     """
-    leaders_mask, l2s, s2l, dist = compute_coset_leaders(H) #l2s = leaders -> syndromes table
+    leaders_mask, l2s, s2l, dist = compute_coset_leaders(H, get_dist=get_dist) #l2s = leaders -> syndromes table
     n = len(H[0])
 
     d = {}
@@ -378,3 +375,53 @@ def compare_rate_with_capacity(k: int, n: int, p: float) -> None:
         print("Сравнение: R == C(p) (скорость равна пропускной способности)")
     else:
         print(f"Сравнение: R > C(p) (превышение предела Шеннона на {-diff:.6f} за счёт конечной длины n и допуска epsilon)")
+
+
+def compute_minimum_distance(H):
+    """
+    Computes d(C) = min wt(c) for c ∈ ker(H), c ≠ 0,
+    via BFS over (syndrome, max_idx) states.
+
+    Uses each column of H at most once (the max_idx filter),
+    so it can never re-use a column to fake a lighter codeword.
+
+    Complexity: O(n² · 2^(n-k)). Under the spec's n-k ≤ 16 constraint
+    this is bounded, since Singleton gives d ≤ n-k+1 ≤ 17 and BFS
+    terminates as soon as the zero syndrome is revisited.
+    """
+    from collections import deque
+
+    if not H or not H[0]:
+        raise ValueError("Parity-check matrix H must be non-empty.")
+
+    r = len(H)
+    n = len(H[0])
+
+    cols = [0] * n
+    for j in range(n):
+        for i in range(r):
+            if H[i][j] & 1:
+                cols[j] |= (1 << i)
+
+    if any(c == 0 for c in cols):
+        return 1                    # zero column ⇒ weight-1 codeword e_j
+
+    # BFS from the empty subset. A state (s, m) means "some subset of
+    # columns {0, ..., m} sums to syndrome s". Because m strictly increases
+    # along each path, each column is added at most once.
+    visited = {(0, -1)}
+    queue   = deque([(0, -1, 0)])   # (syndrome, max_idx, depth)
+
+    while queue:
+        s, m, depth = queue.popleft()
+
+        if depth > 0 and s == 0:
+            return depth            # first non-trivial return to 0 ⇒ d
+
+        for k in range(m + 1, n):
+            ns = s ^ cols[k]
+            if (ns, k) not in visited:
+                visited.add((ns, k))
+                queue.append((ns, k, depth + 1))
+
+    return n                        # defensive; full-rank H always finds d ≤ n-k+1
