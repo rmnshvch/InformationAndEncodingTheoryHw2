@@ -34,6 +34,9 @@ def run_mode(mode, *args, timeout=180, cwd=None):
         cwd=str(cwd or PROJECT_ROOT), env=env,
     )
 
+def simulate_args(*, code_file, p, seed, T):
+    """Build CLI args for mode 2's --simulate T path (key=value style)."""
+    return [f"G={code_file}", f"p={p}", f"seed={seed}", f"simulate={T}"]
 
 def write_systematic_gmat(path: Path, G):
     """Matches read_systematic_generator_matrix: each row = contiguous 0/1 string."""
