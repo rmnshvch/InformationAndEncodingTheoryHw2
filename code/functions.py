@@ -245,7 +245,7 @@ def hamming_distance_bound(n: int, k: int) -> int:
 
     for i in range(1, n + 1):
         binom = binom * (n - i + 1) // i
-        if ball_vol + binom < limit:
+        if ball_vol + binom <= limit:
             ball_vol += binom
             t_H = i
         else:

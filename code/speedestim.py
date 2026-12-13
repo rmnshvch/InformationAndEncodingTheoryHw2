@@ -60,7 +60,7 @@ def w(n: int = None,
         print(f"k: P(C, g) <=> {k}: {decoding_probability:.4f}")
     
     if competent_k:
-        compare_rate_with_capacity(k, n, p)
+        compare_rate_with_capacity(competent_k, n, p)
     else:
         print(f"k s.t. P(C, g) <= epsilon does not exist :wilted_flower:")
 

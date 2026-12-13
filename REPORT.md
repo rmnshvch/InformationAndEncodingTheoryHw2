@@ -29,6 +29,10 @@ $$\delta = 5 \text{ -- конструктивное расстояние}$$
 $$\varepsilon = \frac1{100} \text{ -- допустимая вероятность ошибки декодирования}$$
 
 ---
+
+To see how to run the program, skip the $2.x$ and move to $3.$
+
+---
 ## 2.1
 
 ### 2.1.1 Построение кода
